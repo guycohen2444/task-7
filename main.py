@@ -16,12 +16,14 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from about import AboutWindow
 from database import Database
 
 
 class ContactsWindow(QWidget):
     def __init__(self, db_path=None):
         super().__init__()
+        self.about_window = AboutWindow(app_title="Contacts Manager", parent=self)
         self.db = Database(db_path)
         self.loaded_phone = None
         self.initUI()
@@ -35,6 +37,7 @@ class ContactsWindow(QWidget):
         main_layout.setSpacing(14)
 
         # Header
+        header_row = QHBoxLayout()
         header_layout = QVBoxLayout()
         header_layout.setSpacing(2)
 
@@ -46,7 +49,16 @@ class ContactsWindow(QWidget):
 
         header_layout.addWidget(self.title_label)
         header_layout.addWidget(self.subtitle_label)
-        main_layout.addLayout(header_layout)
+
+        self.about_button = QPushButton("About")
+        self.about_button.setObjectName("secondaryButton")
+        self.about_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.about_button.clicked.connect(self.open_about_window)
+
+        header_row.addLayout(header_layout)
+        header_row.addStretch()
+        header_row.addWidget(self.about_button, alignment=Qt.AlignmentFlag.AlignTop)
+        main_layout.addLayout(header_row)
 
         # Card container
         self.card = QFrame()
@@ -305,7 +317,13 @@ class ContactsWindow(QWidget):
         self.delete_button.setEnabled(False)
         self.status_label.setText("Fields cleared.")
 
+    def open_about_window(self):
+        self.about_window.show()
+        self.about_window.raise_()
+        self.about_window.activateWindow()
+
     def closeEvent(self, event):
+        self.about_window.close()
         self.db.close()
         event.accept()
 

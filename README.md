@@ -11,6 +11,7 @@ Mechatronics Practical Programming course assignment (Dr. Tal Alon).
 
 - `database.py` — `Database` class containing all SQLite and SQL logic (using `?` placeholders to prevent SQL injection).
 - `main.py` — PySide6 GUI (`ContactsWindow`) that communicates with the database exclusively through `Database`.
+- `about.py` — `AboutWindow` dialog showing author details, LinkedIn, and the GitHub repository link.
 - `style.qss` — Qt Style Sheet for the application's visual theme.
 - `contacts.db` — SQLite contacts database (500 sample contacts).
 - `part_a/chinook_queries.sql` — All 7 SQL queries for Part A on `Chinook.sqlite`.
