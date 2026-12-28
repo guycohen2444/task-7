@@ -1,0 +1,139 @@
+QWidget {
+    background-color: #f4f6f9;
+    color: #1e293b;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 10pt;
+}
+
+QFrame#card {
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+}
+
+QLabel {
+    background-color: transparent;
+    color: #1e293b;
+}
+
+QLabel#titleLabel {
+    font-size: 16pt;
+    font-weight: bold;
+    color: #0f172a;
+}
+
+QLabel#subtitleLabel {
+    font-size: 9.5pt;
+    color: #64748b;
+}
+
+QLabel#sectionLabel {
+    font-size: 9.5pt;
+    font-weight: bold;
+    color: #334155;
+}
+
+QLabel#statusLabel {
+    font-size: 9pt;
+    color: #475569;
+    padding: 4px 2px;
+}
+
+QLineEdit {
+    background-color: #ffffff;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 4px 10px;
+    min-height: 24px;
+}
+
+QLineEdit:focus {
+    border: 1px solid #2563eb;
+}
+
+QLineEdit:disabled {
+    background-color: #f1f5f9;
+    color: #94a3b8;
+    border: 1px solid #e2e8f0;
+}
+
+QSpinBox {
+    min-height: 30px;
+    padding: 2px 6px;
+}
+
+QCheckBox {
+    background-color: transparent;
+    color: #334155;
+    spacing: 6px;
+}
+
+QPushButton {
+    border-radius: 6px;
+    padding: 7px 14px;
+    font-weight: bold;
+}
+
+QPushButton#primaryButton {
+    background-color: #2563eb;
+    color: #ffffff;
+    border: 1px solid #1d4ed8;
+}
+
+QPushButton#primaryButton:hover {
+    background-color: #1d4ed8;
+}
+
+QPushButton#primaryButton:pressed {
+    background-color: #1e40af;
+}
+
+QPushButton#successButton {
+    background-color: #16a34a;
+    color: #ffffff;
+    border: 1px solid #15803d;
+}
+
+QPushButton#successButton:hover {
+    background-color: #15803d;
+}
+
+QPushButton#successButton:pressed {
+    background-color: #166534;
+}
+
+QPushButton#dangerButton {
+    background-color: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fca5a5;
+}
+
+QPushButton#dangerButton:hover {
+    background-color: #fecaca;
+    border: 1px solid #f87171;
+}
+
+QPushButton#dangerButton:pressed {
+    background-color: #fca5a5;
+}
+
+QPushButton#secondaryButton {
+    background-color: #ffffff;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+}
+
+QPushButton#secondaryButton:hover {
+    background-color: #e2e8f0;
+}
+
+QPushButton#secondaryButton:pressed {
+    background-color: #cbd5e1;
+}
+
+QPushButton:disabled {
+    background-color: #e2e8f0;
+    color: #94a3b8;
+    border: 1px solid #cbd5e1;
+}

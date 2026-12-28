@@ -1,3 +1,5 @@
+import os
+
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QApplication,
@@ -26,7 +28,7 @@ class ContactsWindow(QWidget):
 
     def initUI(self):
         self.setWindowTitle("Contacts Manager")
-        self.setMinimumSize(480, 400)
+        self.setMinimumSize(500, 420)
 
         main_layout = QVBoxLayout()
         main_layout.setContentsMargins(22, 20, 22, 18)
@@ -310,6 +312,10 @@ class ContactsWindow(QWidget):
 
 if __name__ == "__main__":
     app = QApplication()
+    qss_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "style.qss")
+    if os.path.exists(qss_path):
+        with open(qss_path, "r", encoding="utf-8") as style_file:
+            app.setStyleSheet(style_file.read())
     window = ContactsWindow()
     window.show()
     app.exec()
