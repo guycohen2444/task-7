@@ -63,6 +63,7 @@ class ContactsWindow(QWidget):
 
         self.phone_input = QLineEdit()
         self.phone_input.setPlaceholderText("Enter phone number (e.g. 051556006)")
+        self.phone_input.textEdited.connect(self.on_phone_edited)
         self.phone_input.returnPressed.connect(self.search_by_phone)
 
         self.search_button = QPushButton("Search By Phone")
@@ -151,6 +152,18 @@ class ContactsWindow(QWidget):
     def toggle_age_input(self, checked):
         self.age_spinbox.setEnabled(checked)
 
+    def get_age_value(self):
+        if self.age_checkbox.isChecked():
+            return self.age_spinbox.value()
+        return None
+
+    def on_phone_edited(self, text):
+        matches_loaded = (
+            self.loaded_phone is not None and text.strip() == self.loaded_phone
+        )
+        self.update_button.setEnabled(matches_loaded)
+        self.delete_button.setEnabled(matches_loaded)
+
     def search_by_phone(self):
         phone = self.phone_input.text().strip()
         if not phone:
@@ -187,13 +200,97 @@ class ContactsWindow(QWidget):
         self.status_label.setText(f"Loaded contact: {contact['first_name']} {contact['last_name']} ({phone})")
 
     def add_contact(self):
-        pass
+        phone = self.phone_input.text().strip()
+        first_name = self.first_name_input.text().strip()
+        last_name = self.last_name_input.text().strip()
+        age = self.get_age_value()
+
+        if not phone or not first_name or not last_name:
+            QMessageBox.warning(
+                self,
+                "Missing Details",
+                "Please enter phone number, first name, and last name.",
+            )
+            self.status_label.setText("Add cancelled: missing required fields.")
+            return
+
+        added = self.db.add_contact(first_name, last_name, phone, age)
+        if not added:
+            QMessageBox.warning(
+                self,
+                "Duplicate Contact",
+                f"A contact with phone '{phone}' already exists.",
+            )
+            self.status_label.setText(f"Add failed: phone '{phone}' already exists.")
+            return
+
+        self.loaded_phone = phone
+        self.update_button.setEnabled(True)
+        self.delete_button.setEnabled(True)
+        self.status_label.setText(f"Added contact: {first_name} {last_name} ({phone})")
+        QMessageBox.information(self, "Success", "Contact added successfully.")
 
     def update_contact(self):
-        pass
+        phone = self.phone_input.text().strip()
+        if self.loaded_phone is None or phone != self.loaded_phone:
+            QMessageBox.warning(
+                self,
+                "No Contact Loaded",
+                "Please search and load a contact by phone before updating.",
+            )
+            return
+
+        first_name = self.first_name_input.text().strip()
+        last_name = self.last_name_input.text().strip()
+        if not first_name or not last_name:
+            QMessageBox.warning(
+                self,
+                "Missing Details",
+                "Please enter both first name and last name.",
+            )
+            self.status_label.setText("Update cancelled: missing required fields.")
+            return
+
+        age = self.get_age_value()
+        updated = self.db.update_contact(self.loaded_phone, first_name, last_name, age)
+        if updated:
+            self.status_label.setText(
+                f"Updated contact: {first_name} {last_name} ({self.loaded_phone})"
+            )
+            QMessageBox.information(self, "Success", "Contact updated successfully.")
+        else:
+            self.status_label.setText("Update failed: contact not found.")
+            QMessageBox.warning(self, "Update Failed", "Could not update the contact.")
 
     def delete_contact(self):
-        pass
+        if self.loaded_phone is None:
+            QMessageBox.warning(
+                self,
+                "No Contact Loaded",
+                "Please search and load a contact by phone before deleting.",
+            )
+            return
+
+        phone_to_delete = self.loaded_phone
+        reply = QMessageBox.question(
+            self,
+            "Confirm Delete",
+            f"Are you sure you want to delete contact '{phone_to_delete}'?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+        if reply != QMessageBox.StandardButton.Yes:
+            self.status_label.setText("Delete cancelled.")
+            return
+
+        deleted = self.db.delete_contact(phone_to_delete)
+        if deleted:
+            self.clear_fields()
+            self.status_label.setText(f"Deleted contact: {phone_to_delete}")
+            QMessageBox.information(self, "Success", "Contact deleted successfully.")
+        else:
+            self.status_label.setText("Delete failed: contact not found.")
+            QMessageBox.warning(self, "Delete Failed", "Could not delete the contact.")
 
     def clear_fields(self):
         self.loaded_phone = None
