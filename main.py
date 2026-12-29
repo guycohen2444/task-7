@@ -29,15 +29,21 @@ class ContactsWindow(QWidget):
         self.initUI()
 
     def initUI(self):
+        self.setObjectName("mainWindow")
         self.setWindowTitle("Contacts Manager")
-        self.setMinimumSize(500, 420)
+        self.setMinimumSize(540, 525)
 
         main_layout = QVBoxLayout()
-        main_layout.setContentsMargins(22, 20, 22, 18)
+        main_layout.setContentsMargins(20, 20, 20, 18)
         main_layout.setSpacing(14)
 
-        # Header
-        header_row = QHBoxLayout()
+        # Gradient header banner
+        self.header_banner = QFrame()
+        self.header_banner.setObjectName("headerBanner")
+        header_row = QHBoxLayout(self.header_banner)
+        header_row.setContentsMargins(20, 16, 20, 16)
+        header_row.setSpacing(12)
+
         header_layout = QVBoxLayout()
         header_layout.setSpacing(2)
 
@@ -51,26 +57,32 @@ class ContactsWindow(QWidget):
         header_layout.addWidget(self.subtitle_label)
 
         self.about_button = QPushButton("About")
-        self.about_button.setObjectName("secondaryButton")
+        self.about_button.setObjectName("aboutButton")
         self.about_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.about_button.clicked.connect(self.open_about_window)
 
         header_row.addLayout(header_layout)
         header_row.addStretch()
-        header_row.addWidget(self.about_button, alignment=Qt.AlignmentFlag.AlignTop)
-        main_layout.addLayout(header_row)
+        header_row.addWidget(self.about_button, alignment=Qt.AlignmentFlag.AlignVCenter)
+        main_layout.addWidget(self.header_banner)
 
-        # Card container
+        # Main card container
         self.card = QFrame()
         self.card.setObjectName("card")
         card_layout = QVBoxLayout(self.card)
-        card_layout.setContentsMargins(20, 20, 20, 20)
+        card_layout.setContentsMargins(20, 18, 20, 20)
         card_layout.setSpacing(16)
 
-        # Search row
-        search_label = QLabel("Phone Number")
+        # Tinted search sub-panel
+        self.search_panel = QFrame()
+        self.search_panel.setObjectName("searchPanel")
+        search_panel_layout = QVBoxLayout(self.search_panel)
+        search_panel_layout.setContentsMargins(14, 12, 14, 12)
+        search_panel_layout.setSpacing(8)
+
+        search_label = QLabel("CONTACT LOOKUP")
         search_label.setObjectName("sectionLabel")
-        card_layout.addWidget(search_label)
+        search_panel_layout.addWidget(search_label)
 
         search_row = QHBoxLayout()
         search_row.setSpacing(10)
@@ -81,15 +93,20 @@ class ContactsWindow(QWidget):
         self.phone_input.returnPressed.connect(self.search_by_phone)
 
         self.search_button = QPushButton("Search By Phone")
-        self.search_button.setObjectName("primaryButton")
+        self.search_button.setObjectName("searchButton")
         self.search_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.search_button.clicked.connect(self.search_by_phone)
 
         search_row.addWidget(self.phone_input, 1)
         search_row.addWidget(self.search_button)
-        card_layout.addLayout(search_row)
+        search_panel_layout.addLayout(search_row)
+        card_layout.addWidget(self.search_panel)
 
         # Contact details form
+        details_label = QLabel("CONTACT DETAILS")
+        details_label.setObjectName("sectionLabel")
+        card_layout.addWidget(details_label)
+
         form_layout = QFormLayout()
         form_layout.setHorizontalSpacing(14)
         form_layout.setVerticalSpacing(12)
@@ -125,7 +142,7 @@ class ContactsWindow(QWidget):
         buttons_row.setSpacing(10)
 
         self.add_button = QPushButton("Add")
-        self.add_button.setObjectName("primaryButton")
+        self.add_button.setObjectName("addButton")
         self.add_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.add_button.clicked.connect(self.add_contact)
 
@@ -154,14 +171,21 @@ class ContactsWindow(QWidget):
 
         main_layout.addWidget(self.card)
 
-        # Status bar label
-        self.status_label = QLabel("Ready. Search a phone number or enter new contact details.")
+        # Status pill label
+        self.status_label = QLabel()
         self.status_label.setObjectName("statusLabel")
         self.status_label.setWordWrap(True)
+        self.set_status("Ready. Search a phone number or enter new contact details.", "info")
         main_layout.addWidget(self.status_label)
 
         main_layout.addStretch()
         self.setLayout(main_layout)
+
+    def set_status(self, message, status_type="info"):
+        self.status_label.setText(message)
+        self.status_label.setProperty("statusType", status_type)
+        self.status_label.style().unpolish(self.status_label)
+        self.status_label.style().polish(self.status_label)
 
     def toggle_age_input(self, checked):
         self.age_spinbox.setEnabled(checked)
@@ -182,7 +206,7 @@ class ContactsWindow(QWidget):
         phone = self.phone_input.text().strip()
         if not phone:
             QMessageBox.warning(self, "Missing Phone", "Please enter a phone number to search.")
-            self.status_label.setText("Search cancelled: phone number is empty.")
+            self.set_status("Search cancelled: phone number is empty.", "warning")
             return
 
         contact = self.db.get_contact(phone)
@@ -195,7 +219,7 @@ class ContactsWindow(QWidget):
                 "Contact Not Found",
                 f"No contact found with phone number '{phone}'.",
             )
-            self.status_label.setText(f"No contact found for '{phone}'.")
+            self.set_status(f"No contact found for '{phone}'.", "warning")
             return
 
         self.loaded_phone = contact["phone"]
@@ -211,7 +235,10 @@ class ContactsWindow(QWidget):
 
         self.update_button.setEnabled(True)
         self.delete_button.setEnabled(True)
-        self.status_label.setText(f"Loaded contact: {contact['first_name']} {contact['last_name']} ({phone})")
+        self.set_status(
+            f"Loaded contact: {contact['first_name']} {contact['last_name']} ({phone})",
+            "success",
+        )
 
     def add_contact(self):
         phone = self.phone_input.text().strip()
@@ -225,7 +252,7 @@ class ContactsWindow(QWidget):
                 "Missing Details",
                 "Please enter phone number, first name, and last name.",
             )
-            self.status_label.setText("Add cancelled: missing required fields.")
+            self.set_status("Add cancelled: missing required fields.", "warning")
             return
 
         added = self.db.add_contact(first_name, last_name, phone, age)
@@ -235,13 +262,13 @@ class ContactsWindow(QWidget):
                 "Duplicate Contact",
                 f"A contact with phone '{phone}' already exists.",
             )
-            self.status_label.setText(f"Add failed: phone '{phone}' already exists.")
+            self.set_status(f"Add failed: phone '{phone}' already exists.", "warning")
             return
 
         self.loaded_phone = phone
         self.update_button.setEnabled(True)
         self.delete_button.setEnabled(True)
-        self.status_label.setText(f"Added contact: {first_name} {last_name} ({phone})")
+        self.set_status(f"Added contact: {first_name} {last_name} ({phone})", "success")
         QMessageBox.information(self, "Success", "Contact added successfully.")
 
     def update_contact(self):
@@ -262,18 +289,19 @@ class ContactsWindow(QWidget):
                 "Missing Details",
                 "Please enter both first name and last name.",
             )
-            self.status_label.setText("Update cancelled: missing required fields.")
+            self.set_status("Update cancelled: missing required fields.", "warning")
             return
 
         age = self.get_age_value()
         updated = self.db.update_contact(self.loaded_phone, first_name, last_name, age)
         if updated:
-            self.status_label.setText(
-                f"Updated contact: {first_name} {last_name} ({self.loaded_phone})"
+            self.set_status(
+                f"Updated contact: {first_name} {last_name} ({self.loaded_phone})",
+                "success",
             )
             QMessageBox.information(self, "Success", "Contact updated successfully.")
         else:
-            self.status_label.setText("Update failed: contact not found.")
+            self.set_status("Update failed: contact not found.", "error")
             QMessageBox.warning(self, "Update Failed", "Could not update the contact.")
 
     def delete_contact(self):
@@ -294,16 +322,16 @@ class ContactsWindow(QWidget):
             QMessageBox.StandardButton.No,
         )
         if reply != QMessageBox.StandardButton.Yes:
-            self.status_label.setText("Delete cancelled.")
+            self.set_status("Delete cancelled.", "info")
             return
 
         deleted = self.db.delete_contact(phone_to_delete)
         if deleted:
             self.clear_fields()
-            self.status_label.setText(f"Deleted contact: {phone_to_delete}")
+            self.set_status(f"Deleted contact: {phone_to_delete}", "success")
             QMessageBox.information(self, "Success", "Contact deleted successfully.")
         else:
-            self.status_label.setText("Delete failed: contact not found.")
+            self.set_status("Delete failed: contact not found.", "error")
             QMessageBox.warning(self, "Delete Failed", "Could not delete the contact.")
 
     def clear_fields(self):
@@ -315,7 +343,7 @@ class ContactsWindow(QWidget):
         self.age_spinbox.setValue(0)
         self.update_button.setEnabled(False)
         self.delete_button.setEnabled(False)
-        self.status_label.setText("Fields cleared.")
+        self.set_status("Fields cleared.", "info")
 
     def open_about_window(self):
         self.about_window.show()
